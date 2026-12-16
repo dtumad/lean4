@@ -343,7 +343,9 @@ def eqSpecToWp? (info : WPApp) (eqPrf eqType : Expr) :
   let eposts ← mkFreshExprMVar (userName := `E) info.EPosts
   -- The goal's leading `wp` arguments `#[Prog, Value, Pred, EPosts, instPO, instEPO, instWP]` are
   -- exactly the leading arguments of `wp_le_wp_of_eq`.
-  let specProof ← mkAppOptM ``Std.WP.wp_le_wp_of_eq <|
+  -- The postcondition may expose a reduced result type (e.g. Bool) while the WP
+  -- instance still uses the type family (e.g. Ans true).
+  let specProof ← withDefault <| mkAppOptM ``Std.WP.wp_le_wp_of_eq <|
     (info.args.take 7).map some ++ #[none, none, some eqPrf, some post, some eposts]
   return (specProof, ← instantiateMVars (← Meta.inferType specProof))
 
